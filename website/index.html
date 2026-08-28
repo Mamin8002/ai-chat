@@ -1,0 +1,2210 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Chat</title>
+
+    <head>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <link rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github-dark.min.css">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
+        <script src="get_file/highlight.min.js"></script>
+        <link rel="stylesheet" href="get_file/github-dark.min.css">
+        <script>hljs.highlightAll();</script>
+    </head>
+    <style>
+        :root {
+            --background-chat: #f3f8fd;
+            --user-mes: #f3f3f3;
+            --text-color: #0d0d0d;
+            --code-line: #f9f9f9;
+            --textrarea-text: #5d5d5d;
+            --text-videlenie: #ececec;
+            --menu-svg-color: #0d0d0d;
+            --text-line-chat: #5d5d5d;
+            --chat-line: #ffffff;
+            --imput-color: #ffffff;
+            --seting-cont: #ffffff;
+            --chat-ls: #ffffff;
+            --chat-ls-line: #ffffff;
+            --chat-ls-color: #0d0d0d;
+            --chat-ls-hover: #5d5d5d;
+            --del-cont: #ffffff;
+            --otmena-but: #f9f9f9;
+            --del-text: #000000 --svg: #000000;
+            --set-color: #000000;
+            --tw-gradient-to-position: #f3f8fd;
+            --tw-gradient-from-position: #f3f8fd;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            font-feature-settings: 'liga' 1, 'calt' 1;
+            overflow-y: auto;
+        }
+
+        .content {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+        }
+
+        .chat {
+            position: absolute;
+            background-color: var(--background-chat);
+            width: calc(100% - 18rem);
+            height: 100%;
+            right: 0;
+
+            transition: width 0.3s ease;
+        }
+
+        .input-concontent {
+            position: absolute;
+            width: 100%;
+            bottom: 20px;
+            max-height: 300px;
+            min-height: 50px;
+            display: none;
+            justify-content: center;
+        }
+
+        .input-box {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+            width: 70%;
+            min-height: 50px;
+            /*box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.2),
+                -5px 5px 10px rgba(0, 0, 0, 0.2),
+                0 5px 10px rgba(0, 0, 0, 0.2);*/
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.08),
+                0 1px 3px rgba(0, 0, 0, 0.04);
+            bottom: 0px;
+            border-radius: 20px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .input-box textarea {
+            margin-left: 5px;
+            width: calc(100% - 60px);
+            min-height: 50px;
+            max-height: 300px;
+            resize: none;
+            padding: 10px;
+            font-size: 16px;
+            border-radius: 20px;
+            box-sizing: border-box;
+            bottom: 0px;
+            border: none;
+            outline: none;
+            box-sizing: border-box;
+            color: var(--textrarea-text);
+            background-color: var(--imput-color);
+        }
+
+        .input-box:focus-within {
+            outline: none;
+            /* border-color: #adaffd; */
+            /* акцент (фиолетово-синий) */
+            box-shadow: 0 6px 12px rgba(99, 102, 241, 0.25),
+                0 2px 6px rgba(99, 102, 241, 0.15);
+        }
+
+        .send-button-cont {
+            position: absolute;
+            height: 50px;
+            width: 60px;
+            right: 0px;
+            bottom: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .send-button {
+            position: absolute;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            width: 40px;
+            height: 40px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .message {
+            position: relative;
+            width: 100%;
+            height: calc(100% - 122px);
+        }
+
+        .message-user {
+            padding: 0.5rem 1rem;
+            border-radius: 1.125px 1.125px 20px 0;
+            width: fit-content;
+            max-width: 70%;
+            box-shadow: 0 0 2rem rgba(0, 0, 0, 0.075), 0rem 1rem 1rem -1rem rgba(0, 0, 0, 0.1);
+            margin: 1rem 1rem 1rem auto;
+            border-radius: 1.125rem 1.125rem 0 1.125rem;
+            background: #0084FF;
+            color: white;
+
+
+            word-wrap: break-word;
+            word-break: break-word;
+            overflow-wrap: break-word;
+            white-space: pre-wrap;
+        }
+
+        .message-bot {
+            width: 100%;
+            padding: 10px 4%;
+            box-sizing: border-box;
+            color: var(--text-color);
+            word-wrap: break-word;
+            word-break: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .message-bot p{
+            line-height: 1.7em;
+            margin-bottom: 10px;
+        }
+
+        .message-bot pre{
+            margin-bottom: 10px;
+        }
+
+        .image-bot {
+            width: 100%;
+            padding: 10px 4%;
+            box-sizing: border-box;
+        }
+
+        .image-cont {
+            width: 400px;
+            height: 400px;
+        }
+
+        .image-stil {
+            border-radius: 20px;
+        }
+
+        .image-h {
+            font-size: 140%;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .download-button {
+            padding: 0;
+            box-sizing: border-box;
+            color: #000;
+            
+        }
+
+        .code-line {
+            position: relative;
+            height: 30px;
+            background-color: #282c34;
+            margin-bottom: 0;
+            margin-left: 0;
+            margin-right: 0;
+            padding: 0 20px 0 20px;
+            display: flex;
+            align-items: center;
+            border-radius: 10px 10px 0 0;
+            color: #ffffff;
+        }
+
+        pre code.hljs {
+            display: block;
+            overflow-x: auto;
+            margin: 0;
+            border-radius: 0 0 10px 10px;
+        }
+
+        .copy-but {
+            position: absolute;
+            width: 100px;
+            height: 30px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .chat-line {
+            position: relative;
+            background-color: var(--chat-line);
+            width: 100%;
+            height: 65px;
+            display: flex;
+            font-size: 20px;
+            align-items: center;
+            justify-content: center;
+
+            border-bottom: 1px solid rgb(229, 231, 235);
+
+            --tw-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+            --tw-shadow-colored: 0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);
+            box-shadow: rgba(0, 0, 0, 0) 0px 0px 0px 0px;
+        }
+
+        .seting-but {
+            position: absolute;
+            width: 35px;
+            height: 35px;
+            right: 10px;
+            border-radius: 35px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--svg);
+        }
+
+        #overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 10;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .seting-cont {
+            position: absolute;
+            background-color: var(--seting-cont);
+            width: 70%;
+            height: 70%;
+            max-width: 700px;
+            border-radius: 20px;
+            color: var(--set-color);
+            padding: 20px;
+        }
+
+        .close-btn {
+            position: absolute;
+            right: 10px;
+            top: 10px;
+            cursor: pointer;
+            color: var(--svg);
+        }
+
+        .chat-ls {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background-color: var(--chat-ls);
+            /* padding-right: 1px;
+            overflow-y: auto; */
+        }
+
+        .chat-mes {
+            position: relative;
+            width: 100%;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            cursor: pointer;
+            border-radius: 10px;
+        }
+
+        .chat-mes:hover {
+            background-color: rgb(109, 107, 107);
+        }
+
+        .chat-ls-line {
+            height: 50px;
+            width: 100%;
+            background-color: var(--chat-ls-line);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-bottom: 1px solid #383838;
+            cursor: pointer;
+            color: var(--chat-ls-color);
+        }
+
+        .chat-ls-line:hover {
+            background-color: rgb(109, 107, 107);
+        }
+
+        .message-load {
+
+            padding: 0.5rem 1rem;
+            border-radius: 1.125px 1.125px 20px 0;
+            width: fit-content;
+            max-width: 70%;
+            box-shadow: 0 0 2rem rgba(0, 0, 0, 0.075), 0rem 1rem 1rem -1rem rgba(0, 0, 0, 0.1);
+            margin: 1rem auto 1rem 1rem;
+            border-radius: 1.125rem 1.125rem 1.125rem 0;
+            background: #0084FF;
+            color: white;
+        }
+
+        .typing {
+            display: inline-block;
+            width: 0.8rem;
+            height: 0.8rem;
+            margin-right: 0rem;
+            box-sizing: border-box;
+            background: #ccc;
+            border-radius: 50%;
+        }
+
+        .typing-1 {
+            -webkit-animation: typing 1s infinite;
+            animation: typing 1s infinite;
+        }
+
+        .typing-2 {
+            -webkit-animation: typing 1s 250ms infinite;
+            animation: typing 1s 250ms infinite;
+        }
+
+        .typing-3 {
+            -webkit-animation: typing 1s 500ms infinite;
+            animation: typing 1s 500ms infinite;
+        }
+
+        @-webkit-keyframes typing {
+
+            0%,
+            75%,
+            100% {
+                transform: translate(0, 0.25rem) scale(0.9);
+                opacity: 0.5;
+            }
+
+            25% {
+                transform: translate(0, -0.25rem) scale(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes typing {
+
+            0%,
+            75%,
+            100% {
+                transform: translate(0, 0.25rem) scale(0.9);
+                opacity: 0.5;
+            }
+
+            25% {
+                transform: translate(0, -0.25rem) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .new_chat {
+            width: 100%;
+            height: 60px;
+        }
+
+        .input_start {
+            position: relative;
+            width: 100%;
+            max-height: 300px;
+            min-height: 50px;
+            display: flex;
+            flex-direction: column;
+            bottom: 0;
+        }
+
+        .imput_start_cont {
+            position: absolute;
+
+            width: 55%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .imput-start-text {
+            text-align: center;
+            font-size: 40px;
+            color: var(--text-line-chat);
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+
+        .input-box-start {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--imput-color);
+            width: 100%;
+            min-height: 50px;
+            /* box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.2),
+                -5px 5px 10px rgba(0, 0, 0, 0.2),
+                0 5px 10px rgba(0, 0, 0, 0.2); */
+
+            border: 1px solid #e5e7eb;
+            /* светлая рамка */
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.08),
+                0 1px 3px rgba(0, 0, 0, 0.04);
+            border-radius: 20px;
+            padding: 15px;
+        }
+
+        .input-box-start textarea {
+            margin-left: 5px;
+            width: calc(100% - 60px);
+            min-height: 50px;
+            max-height: 200px;
+            resize: none;
+            padding: 10px;
+            font-size: 16px;
+            border-radius: 5px;
+            box-sizing: border-box;
+            bottom: 0px;
+            border: none;
+            outline: none;
+            box-sizing: border-box;
+            background-color: var(--imput-color);
+            padding: 0;
+        }
+
+        .input-box-start:focus-within {
+            outline: none;
+            /* border-color: #adaffd; */
+            /* акцент (фиолетово-синий) */
+            box-shadow: 0 6px 12px rgba(99, 102, 241, 0.25),
+                0 2px 6px rgba(99, 102, 241, 0.15);
+        }
+
+        .mesegecont {
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+        }
+
+        .del-chat {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            right: 10px;
+        }
+
+        #notificationDel {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 10;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .del-cont {
+            position: absolute;
+            background-color: var(--del-cont);
+            width: 300px;
+            height: 150px;
+            border-radius: 20px;
+        }
+
+        .del-but-cont {
+            position: absolute;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 40px;
+            width: 100%;
+            bottom: 20px;
+        }
+
+        .close-btn-del {
+            position: relative;
+            cursor: pointer;
+            border-radius: 20px;
+            background-color: var(--otmena-but);
+            height: 40px;
+            width: 100px;
+            color: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .del-but {
+            position: relative;
+            cursor: pointer;
+            border-radius: 20px;
+
+            height: 40px;
+            width: 100px;
+            background-color: rgb(255, 0, 0);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 30px;
+        }
+
+        .del-text {
+            width: 100%;
+            height: 90px;
+            text-align: center;
+            color: var(--del-text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .notification {
+            position: fixed;
+            z-index: 10;
+            top: 10px;
+            background-color: #ffffff;
+            height: 50px;
+            width: auto;
+            left: 10px;
+            right: 10px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            opacity: 0;
+            /* Начальное состояние (невидимо) */
+            transition: opacity 0.5s ease-in-out;
+            /* Плавный переход */
+            color: #000000;
+        }
+
+        .notification.show {
+            opacity: 1;
+            /* Показать элемент */
+        }
+
+        .notification.hide {
+            opacity: 0;
+            /* Скрыть элемент */
+        }
+
+        .close-chat-ls {
+            position: absolute;
+            height: 35px;
+            width: 35px;
+            left: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--svg);
+        }
+
+        input[type=checkbox] {
+            height: 0;
+            width: 0;
+            visibility: hidden;
+        }
+
+        label {
+            cursor: pointer;
+            text-indent: -9999px;
+            width: 60px;
+            /* Уменьшаем ширину */
+            height: 30px;
+            /* Уменьшаем высоту */
+            background: grey;
+            display: block;
+            border-radius: 50px;
+            /* Уменьшаем радиус */
+            position: relative;
+        }
+
+        label:after {
+            content: '';
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            width: 20px;
+            /* Уменьшаем размер круга */
+            height: 20px;
+            /* Уменьшаем размер круга */
+            background: #fff;
+            border-radius: 50%;
+            /* Округлая форма */
+            transition: 0.3s;
+        }
+
+        input:checked+label {
+            background: #0366D6;
+        }
+
+        input:checked+label:after {
+            left: calc(100% - 5px);
+            transform: translateX(-100%);
+        }
+
+        label:active:after {
+            width: 25px;
+            /* Уменьшаем размер круга при нажатии */
+        }
+
+        /* Стили для мобильных устройств ........................................................................*/
+
+        .chat-mobile {
+            position: absolute;
+            background-color: var(--background-chat);
+            width: 100%;
+            height: 100%;
+            right: 0;
+            border-left: 1px solid #383838;
+        }
+
+        .chat-ls-mobile {
+            position: absolute;
+            background-color: var(--chat-ls);
+            height: 100%;
+            width: 80%;
+            left: 0;
+            padding-right: 1px;
+            overflow-y: auto;
+            z-index: 11;
+            transition: transform 0.3s;
+            transform: translate(-100%, 0);
+        }
+
+        .chat-ls-fon-mobile {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 10;
+            display: none;
+        }
+
+        .input-box-mobile {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            border-radius: 5px;
+            background-color: var(--imput-color);
+            width: 90%;
+            min-height: 50px;
+            /*box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.2),
+                -5px 5px 10px rgba(0, 0, 0, 0.2),
+                0 5px 10px rgba(0, 0, 0, 0.2);*/
+            bottom: 0px;
+            border-radius: 30px;
+        }
+
+        .input-box-mobile textarea {
+            margin-left: 5px;
+            width: calc(100% - 60px);
+            min-height: 50px;
+            max-height: 300px;
+            resize: none;
+            padding: 10px;
+            font-size: 16px;
+            border-radius: 5px;
+            box-sizing: border-box;
+            bottom: 0px;
+            border: none;
+            outline: none;
+            box-sizing: border-box;
+            background-color: var(--imput-color);
+        }
+
+        .imput_start_cont_mobile {
+            position: absolute;
+            height: 135px;
+            width: 90%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .chat-mes-mobile {
+            position: relative;
+            width: 100%;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--chat-ls-color);
+            cursor: pointer;
+            border-radius: 10px;
+            font-size: 20px;
+        }
+
+        .chat-ls-line-mobile {
+            height: 60px;
+            width: 100%;
+            background-color: var(--chat-ls-line);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-bottom: 1px solid #383838;
+            cursor: pointer;
+            font-size: 20px;
+            color: var(--chat-ls-color);
+        }
+
+        .del-cont-mobile {
+            position: absolute;
+            background-color: var(--del-cont);
+            width: 90%;
+            height: 150px;
+            border-radius: 20px;
+        }
+
+        .seting-cont-mobile {
+            position: absolute;
+            background-color: var(--seting-cont);
+            width: 80%;
+            height: 80%;
+            max-width: 700px;
+            border-radius: 20px;
+            color: var(--set-color);
+            padding: 20px;
+        }
+
+        .create-new-chat {
+            padding: 1.5rem;
+            border-color: rgb(229, 231, 235);
+            border-bottom-width: 1px;
+            flex-shrink: 0;
+        }
+
+        .gradient-text {
+            background: linear-gradient(to right, #2563eb, #9333ea);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .chat-ls-cont {
+            position: absolute;
+            width: 18rem;
+            height: 100vh;
+            background-color: rgb(255, 255, 255);
+            border-right: 1px solid rgb(229, 231, 235);
+            --tw-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+            --tw-shadow-colored: 0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);
+            box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+            overflow: hidden;
+
+            transition-property: all;
+            transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+
+            transition: width 0.3s ease;
+
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-history-wrapper {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+        }
+
+        .image-generate-but {
+            display: none;
+            width: fit-content;
+            background-color: #0366D6;
+            position: relative;
+            padding: 5px 15px;
+            border-radius: 30px;
+            color: #fff;
+            align-items: center;
+            margin-bottom: 10px;
+            cursor: pointer;
+        }
+
+        .image-generate-but2 {
+            box-sizing: border-box;
+            border-width: 0;
+            border-style: solid;
+            border-color: #e3e3e3;
+            position: absolute;
+            display: none;
+            /* flex */
+            align-items: center;
+            justify-content: center;
+            padding: 2px 8px 2px 4px;
+            border-radius: 999px;
+            align-self: start;
+            word-break: keep-all;
+            cursor: pointer;
+            color: #fff;
+            background-color: #0366D6;
+            z-index: 2;
+            transform: translateY(-0px);
+        }
+
+        .image-generate-but-flex {
+            display: flex;
+        }
+
+        .chatInputStarts {
+            margin: 0;
+            line-height: 24px;
+            text-indent: 205.297px;
+        }
+    </style>
+</head>
+
+<body>
+    <!--Контент-->
+    <!-- <div
+        style="display: none; position: relative; width: 100%; height: 50px; font-size: 30; color: red; background-color: rgba(255, 0, 0, 0.13); display: flex; justify-content: center; align-items: center;">
+        Ошибка при генерации ответа</div> -->
+    <div id="overlay" onclick="closeset();">
+        <div class="seting-cont" onclick="event.stopPropagation();">
+            <div class="close-btn" onclick="closeset();">
+                <svg width="30px" height="30px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M19 5L4.99998 19M5.00001 5L19 19" stroke="currentColor" stroke-width="1.5"
+                        stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+            </div>
+            <h3>Максимальное количество токенов</h3>
+            <div class="range-slider"
+                style="--min: 128; --max: 4096; --step: 128; --value: 512; --text-value: '512'; --thumb-size: 22px; --thumb-color: white; --value-active-color: white; --value-background: transparent; --value-background-hover: #0366d6; --primary-color: #0366d6; --track-height: 8px; --progress-radius: 20px; --progress-background: #EEEEEE; --fill-color: #0366D6; --ticks-thickness: 1px; --ticks-height: 5px; --ticks-gap: 5px; --min-max-x-offset: 10%; --min-max-opacity: 0.5; --ticks-color: #AAAAAA;">
+                <input id="range-slider-input" style="width: 75%;" type="range" min="128" max="4096" step="128"
+                    value="512" oninput="updatemaxnewtokens(this)">
+                <output id="range-value">512</output>
+                <div class="range-slider__progress"></div>
+            </div>
+
+            <h3>Порог вероятностей</h3>
+
+            <div class="range-slider2" id="range-slider2"
+                style="--min: 0; --max: 1; --step: 0.05; --value: 0.95; --text-value: ; --thumb-size: 22px; --thumb-color: white; --value-active-color: white; --value-background: transparent; --value-background-hover: #0366d6; --primary-color: #0366d6; --track-height: 8px; --progress-radius: 20px; --progress-background: #EEEEEE; --fill-color: #0366D6; --ticks-thickness: 1px; --ticks-height: 5px; --ticks-gap: 5px; --min-max-x-offset: 10%; --min-max-opacity: 0.5; --ticks-color: #AAAAAA;">
+                <input id="range-slider-input2" type="range" style="width: 75%;" min="0" max="1" step="0.05" value="0"
+                    oninput="updatetopp(this)">
+                <output id="range-value2">0.95</output>
+                <div class="range-slider__progress"></div>
+            </div>
+
+            <h3>Более точные ответы</h3>
+
+            <div>
+                <input style="position: absolute;" type="checkbox" id="switch" />
+                <label style="position: absolute;" for="switch">Toggle</label>
+            </div>
+
+
+            <div onclick="sendsettings()"
+                style="position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; background-color: #0084FF; padding: 10px 20px; border-radius: 10px; cursor: pointer; color: #fff;">
+                Сохранить
+            </div>
+        </div>
+    </div>
+
+    <div id="notificationDel" onclick="closeDel();">
+        <div class="del-cont" onclick="event.stopPropagation();">
+            <div class="del-text">
+                <div style="width: 80%;">Вы действительно хотите удалить чат?</div>
+            </div>
+            <div class="del-but-cont">
+                <div class="close-btn-del" onclick="closeDel();">Отмена</div>
+                <div class="del-but" id="del-button">Удалить</div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="content">
+        <div class="chat-ls-cont" id="chat-ls-cont">
+            <div class="create-new-chat">
+                <div class="flex items-center justify-between mb-4">
+                    <h1 class="text-2xl font-bold gradient-text">AI Chat</h1>
+                    <!-- <button id="close-sidebar" class="lg:hidden p-2 hover:bg-gray-100 rounded-lg transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button> -->
+                </div>
+                <button onclick="newchatopen()" id="new-chat-open"
+                    class="w-full bg-gradient-to-r from-blue-500 to-purple-600 text-white py-3 px-4 rounded-lg font-medium hover:from-blue-600 hover:to-purple-700 transition-all duration-200 flex items-center justify-center gap-2 shadow-md hover:shadow-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                    Новый чат
+                </button>
+            </div>
+
+            <div class="chat-history-wrapper">
+                <h2 style="font-weight: 600; font-size: 1.125rem; line-height: 1.75rem; margin-bottom: 1rem;">
+                    История чатов
+                </h2>
+
+                <div class="chat-ls" id="chat-ls">
+
+                </div>
+            </div>
+
+
+
+        </div>
+
+        <div class="chat" id="chat-cont">
+            <div class="chat-line">
+                <div class="close-chat-ls" onclick="closeChatLs();">
+                    <svg width="35px" height="35px" viewBox="0 0 24 24" fill="currentColor"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <path d="M4 6H20M4 12H14M4 18H9" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                    </svg>
+                </div>
+                <div style="color: var(--text-line-chat); font-weight: 600;">AI Chat</div>
+                <div class="seting-but" onclick="settindsbut();" title="Settings">
+                    <?xml version="1.0" encoding="utf-8"?>
+                    <svg width="30px" height="30px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <g id="Interface / Settings">
+                            <g id="Vector">
+                                <path
+                                    d="M20.3499 8.92293L19.9837 8.7192C19.9269 8.68756 19.8989 8.67169 19.8714 8.65524C19.5983 8.49165 19.3682 8.26564 19.2002 7.99523C19.1833 7.96802 19.1674 7.93949 19.1348 7.8831C19.1023 7.82677 19.0858 7.79823 19.0706 7.76998C18.92 7.48866 18.8385 7.17515 18.8336 6.85606C18.8331 6.82398 18.8332 6.79121 18.8343 6.72604L18.8415 6.30078C18.8529 5.62025 18.8587 5.27894 18.763 4.97262C18.6781 4.70053 18.536 4.44993 18.3462 4.23725C18.1317 3.99685 17.8347 3.82534 17.2402 3.48276L16.7464 3.1982C16.1536 2.85658 15.8571 2.68571 15.5423 2.62057C15.2639 2.56294 14.9765 2.56561 14.6991 2.62789C14.3859 2.69819 14.0931 2.87351 13.5079 3.22396L13.5045 3.22555L13.1507 3.43741C13.0948 3.47091 13.0665 3.48779 13.0384 3.50338C12.7601 3.6581 12.4495 3.74365 12.1312 3.75387C12.0992 3.7549 12.0665 3.7549 12.0013 3.7549C11.9365 3.7549 11.9024 3.7549 11.8704 3.75387C11.5515 3.74361 11.2402 3.65759 10.9615 3.50224C10.9334 3.48658 10.9056 3.46956 10.8496 3.4359L10.4935 3.22213C9.90422 2.86836 9.60915 2.69121 9.29427 2.62057C9.0157 2.55807 8.72737 2.55634 8.44791 2.61471C8.13236 2.68062 7.83577 2.85276 7.24258 3.19703L7.23994 3.1982L6.75228 3.48124L6.74688 3.48454C6.15904 3.82572 5.86441 3.99672 5.6517 4.23614C5.46294 4.4486 5.32185 4.69881 5.2374 4.97018C5.14194 5.27691 5.14703 5.61896 5.15853 6.3027L5.16568 6.72736C5.16676 6.79166 5.16864 6.82362 5.16817 6.85525C5.16343 7.17499 5.08086 7.48914 4.92974 7.77096C4.9148 7.79883 4.8987 7.8267 4.86654 7.88237C4.83436 7.93809 4.81877 7.96579 4.80209 7.99268C4.63336 8.26452 4.40214 8.49186 4.12733 8.65572C4.10015 8.67193 4.0715 8.68752 4.01521 8.71871L3.65365 8.91908C3.05208 9.25245 2.75137 9.41928 2.53256 9.65669C2.33898 9.86672 2.19275 10.1158 2.10349 10.3872C2.00259 10.6939 2.00267 11.0378 2.00424 11.7255L2.00551 12.2877C2.00706 12.9708 2.00919 13.3122 2.11032 13.6168C2.19979 13.8863 2.34495 14.134 2.53744 14.3427C2.75502 14.5787 3.05274 14.7445 3.64974 15.0766L4.00808 15.276C4.06907 15.3099 4.09976 15.3266 4.12917 15.3444C4.40148 15.5083 4.63089 15.735 4.79818 16.0053C4.81625 16.0345 4.8336 16.0648 4.8683 16.1255C4.90256 16.1853 4.92009 16.2152 4.93594 16.2452C5.08261 16.5229 5.16114 16.8315 5.16649 17.1455C5.16707 17.1794 5.16658 17.2137 5.16541 17.2827L5.15853 17.6902C5.14695 18.3763 5.1419 18.7197 5.23792 19.0273C5.32287 19.2994 5.46484 19.55 5.65463 19.7627C5.86915 20.0031 6.16655 20.1745 6.76107 20.5171L7.25478 20.8015C7.84763 21.1432 8.14395 21.3138 8.45869 21.379C8.73714 21.4366 9.02464 21.4344 9.30209 21.3721C9.61567 21.3017 9.90948 21.1258 10.4964 20.7743L10.8502 20.5625C10.9062 20.5289 10.9346 20.5121 10.9626 20.4965C11.2409 20.3418 11.5512 20.2558 11.8695 20.2456C11.9015 20.2446 11.9342 20.2446 11.9994 20.2446C12.0648 20.2446 12.0974 20.2446 12.1295 20.2456C12.4484 20.2559 12.7607 20.3422 13.0394 20.4975C13.0639 20.5112 13.0885 20.526 13.1316 20.5519L13.5078 20.7777C14.0971 21.1315 14.3916 21.3081 14.7065 21.3788C14.985 21.4413 15.2736 21.4438 15.5531 21.3855C15.8685 21.3196 16.1657 21.1471 16.7586 20.803L17.2536 20.5157C17.8418 20.1743 18.1367 20.0031 18.3495 19.7636C18.5383 19.5512 18.6796 19.3011 18.764 19.0297C18.8588 18.7252 18.8531 18.3858 18.8417 17.7119L18.8343 17.2724C18.8332 17.2081 18.8331 17.1761 18.8336 17.1445C18.8383 16.8247 18.9195 16.5104 19.0706 16.2286C19.0856 16.2007 19.1018 16.1726 19.1338 16.1171C19.166 16.0615 19.1827 16.0337 19.1994 16.0068C19.3681 15.7349 19.5995 15.5074 19.8744 15.3435C19.9012 15.3275 19.9289 15.3122 19.9838 15.2818L19.9857 15.2809L20.3472 15.0805C20.9488 14.7472 21.2501 14.5801 21.4689 14.3427C21.6625 14.1327 21.8085 13.8839 21.8978 13.6126C21.9981 13.3077 21.9973 12.9658 21.9958 12.2861L21.9945 11.7119C21.9929 11.0287 21.9921 10.6874 21.891 10.3828C21.8015 10.1133 21.6555 9.86561 21.463 9.65685C21.2457 9.42111 20.9475 9.25526 20.3517 8.92378L20.3499 8.92293Z"
+                                    stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" />
+                                <path
+                                    d="M8.00033 12C8.00033 14.2091 9.79119 16 12.0003 16C14.2095 16 16.0003 14.2091 16.0003 12C16.0003 9.79082 14.2095 7.99996 12.0003 7.99996C9.79119 7.99996 8.00033 9.79082 8.00033 12Z"
+                                    stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" />
+                            </g>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+            <div class="message">
+                <div class="imput_start_cont" id="imput-start-cont">
+                    <div class="imput-start-text gradient-text">AI Chat</div>
+
+                    <div class="input_start" id="input_start">
+                        <div class="image-generate-but image-generate-but-flex" id="image-generate-but-start"
+                            onclick="imageButton();">
+                            <svg style="width: 20px; height: 20px; margin-right: 5px;" version="1.1" id="Layer_1"
+                                xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+                                viewBox="0 0 30 30" xml:space="preserve">
+                                <style type="text/css">
+                                    .st0 {
+                                        fill: none;
+                                        stroke: #6C3DB7;
+                                        stroke-width: 4;
+                                        stroke-linecap: round;
+                                        stroke-linejoin: round;
+                                        stroke-miterlimit: 10;
+                                    }
+
+                                    .st1 {
+                                        fill: none;
+                                        stroke: #1F992A;
+                                        stroke-width: 4;
+                                        stroke-linecap: round;
+                                        stroke-linejoin: round;
+                                        stroke-miterlimit: 10;
+                                    }
+
+                                    .st2 {
+                                        fill: none;
+                                        stroke: #6A83BA;
+                                        stroke-width: 4;
+                                        stroke-linecap: round;
+                                        stroke-linejoin: round;
+                                        stroke-miterlimit: 10;
+                                    }
+
+                                    .st3 {
+                                        fill: #8A8AFF;
+                                        stroke: #8A8AFF;
+                                        stroke-width: 2;
+                                        stroke-linecap: round;
+                                        stroke-linejoin: round;
+                                        stroke-miterlimit: 10;
+                                    }
+
+                                    .st4 {
+                                        fill: #6C3DB7;
+                                        stroke: #6C3DB7;
+                                        stroke-width: 2;
+                                        stroke-linecap: round;
+                                        stroke-linejoin: round;
+                                        stroke-miterlimit: 10;
+                                    }
+
+                                    .st5 {
+                                        fill: #A576FF;
+                                        stroke: #A576FF;
+                                        stroke-width: 2;
+                                        stroke-linecap: round;
+                                        stroke-linejoin: round;
+                                        stroke-miterlimit: 10;
+                                    }
+
+                                    .st6 {
+                                        fill: #F2BB41;
+                                        stroke: #F2BB41;
+                                        stroke-width: 2;
+                                        stroke-linecap: round;
+                                        stroke-linejoin: round;
+                                        stroke-miterlimit: 10;
+                                    }
+
+                                    .st7 {
+                                        fill: #E08838;
+                                        stroke: #E08838;
+                                        stroke-width: 2;
+                                        stroke-linecap: round;
+                                        stroke-linejoin: round;
+                                        stroke-miterlimit: 10;
+                                    }
+
+                                    .st8 {
+                                        fill: #1F992A;
+                                        stroke: #1F992A;
+                                        stroke-width: 2;
+                                        stroke-linecap: round;
+                                        stroke-linejoin: round;
+                                        stroke-miterlimit: 10;
+                                    }
+
+                                    .st9 {
+                                        fill: #5EC11E;
+                                        stroke: #5EC11E;
+                                        stroke-width: 2;
+                                        stroke-linecap: round;
+                                        stroke-linejoin: round;
+                                        stroke-miterlimit: 10;
+                                    }
+
+                                    .st10 {
+                                        fill: #E3FAFF;
+                                        stroke: #E3FAFF;
+                                        stroke-width: 2;
+                                        stroke-linecap: round;
+                                        stroke-linejoin: round;
+                                        stroke-miterlimit: 10;
+                                    }
+
+                                    .st11 {
+                                        fill: #FF5093;
+                                        stroke: #FF5093;
+                                        stroke-width: 2;
+                                        stroke-linecap: round;
+                                        stroke-linejoin: round;
+                                        stroke-miterlimit: 10;
+                                    }
+
+                                    .st12 {
+                                        fill: #B7257F;
+                                        stroke: #B7257F;
+                                        stroke-width: 2;
+                                        stroke-linecap: round;
+                                        stroke-linejoin: round;
+                                        stroke-miterlimit: 10;
+                                    }
+
+                                    .st13 {
+                                        fill: #5189E5;
+                                        stroke: #5189E5;
+                                        stroke-width: 2;
+                                        stroke-linecap: round;
+                                        stroke-linejoin: round;
+                                        stroke-miterlimit: 10;
+                                    }
+
+                                    .st14 {
+                                        fill: #6EBAFF;
+                                        stroke: #6EBAFF;
+                                        stroke-width: 2;
+                                        stroke-linecap: round;
+                                        stroke-linejoin: round;
+                                        stroke-miterlimit: 10;
+                                    }
+
+                                    .st15 {
+                                        fill: #EDD977;
+                                        stroke: #EDD977;
+                                        stroke-width: 2;
+                                        stroke-linecap: round;
+                                        stroke-linejoin: round;
+                                        stroke-miterlimit: 10;
+                                    }
+
+                                    .st16 {
+                                        fill: #8C43FF;
+                                        stroke: #8C43FF;
+                                        stroke-width: 2;
+                                        stroke-linecap: round;
+                                        stroke-linejoin: round;
+                                        stroke-miterlimit: 10;
+                                    }
+
+                                    .st17 {
+                                        fill: #5252BA;
+                                        stroke: #5252BA;
+                                        stroke-width: 2;
+                                        stroke-linecap: round;
+                                        stroke-linejoin: round;
+                                        stroke-miterlimit: 10;
+                                    }
+
+                                    .st18 {
+                                        fill: none;
+                                        stroke: #E3FAFF;
+                                        stroke-width: 4;
+                                        stroke-linecap: round;
+                                        stroke-linejoin: round;
+                                        stroke-miterlimit: 10;
+                                    }
+
+                                    .st19 {
+                                        fill: #354C75;
+                                        stroke: #354C75;
+                                        stroke-width: 2;
+                                        stroke-linecap: round;
+                                        stroke-linejoin: round;
+                                        stroke-miterlimit: 10;
+                                    }
+                                </style>
+                                <path class="st5"
+                                    d="M24,26H6c-2.2,0-4-1.8-4-4V8c0-2.2,1.8-4,4-4h18c2.2,0,4,1.8,4,4v14C28,24.2,26.2,26,24,26z" />
+                                <path class="st14"
+                                    d="M24,26H6c-2.2,0-4-1.8-4-4V8c0-2.2,1.8-4,4-4h18c2.2,0,4,1.8,4,4v14C28,24.2,26.2,26,24,26z" />
+                                <g>
+                                    <path class="st13"
+                                        d="M6,26h18c2.2,0,4-1.8,4-4v-7l-4-4l-10.4,9.6L9,16l-7,6.4C2.3,24.4,3.9,26,6,26z" />
+                                </g>
+                                <circle class="st10" cx="7" cy="10" r="2" />
+                            </svg>
+                            Генерация изображений
+                        </div>
+                        <div class="input-box-start">
+                            <div class="image-generate-but2" id="image-generate-but2-start" onclick="imageButton();">
+                                Генерация изображений</div>
+                            <textarea id="chatInputStart" placeholder="Введите сообщение..." rows="1"></textarea>
+                            <div class="send-button-cont">
+                                <button class="send-button" onclick="event.stopPropagation(); sendMessageStart()">
+                                    <svg width="30px" height="30px" viewBox="0 0 24 24" fill="none"
+                                        xmlns="http://www.w3.org/2000/svg">
+                                        <path
+                                            d="M20.7639 12H10.0556M3 8.00003H5.5M4 12H5.5M4.5 16H5.5M9.96153 12.4896L9.07002 15.4486C8.73252 16.5688 8.56376 17.1289 8.70734 17.4633C8.83199 17.7537 9.08656 17.9681 9.39391 18.0415C9.74792 18.1261 10.2711 17.8645 11.3175 17.3413L19.1378 13.4311C20.059 12.9705 20.5197 12.7402 20.6675 12.4285C20.7961 12.1573 20.7961 11.8427 20.6675 11.5715C20.5197 11.2598 20.059 11.0295 19.1378 10.5689L11.3068 6.65342C10.2633 6.13168 9.74156 5.87081 9.38789 5.95502C9.0808 6.02815 8.82627 6.24198 8.70128 6.53184C8.55731 6.86569 8.72427 7.42461 9.05819 8.54246L9.96261 11.5701C10.0137 11.7411 10.0392 11.8266 10.0493 11.9137C10.0583 11.991 10.0582 12.069 10.049 12.1463C10.0387 12.2334 10.013 12.3188 9.96153 12.4896Z"
+                                            stroke="#0084FF" stroke-width="2" stroke-linecap="round"
+                                            stroke-linejoin="round" />
+                                    </svg>
+                                </button>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mesegecont" id="message"></div>
+            </div>
+            <div class="input-concontent" id="input-concontent">
+                <div class="input-box">
+                    <textarea id="chatInput" placeholder="Введите сообщение..." rows="1"></textarea>
+                    <div class="send-button-cont">
+                        <button class="send-button" onclick="sendMessage()">
+                            <svg width="30px" height="30px" viewBox="0 0 24 24" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path
+                                    d="M20.7639 12H10.0556M3 8.00003H5.5M4 12H5.5M4.5 16H5.5M9.96153 12.4896L9.07002 15.4486C8.73252 16.5688 8.56376 17.1289 8.70734 17.4633C8.83199 17.7537 9.08656 17.9681 9.39391 18.0415C9.74792 18.1261 10.2711 17.8645 11.3175 17.3413L19.1378 13.4311C20.059 12.9705 20.5197 12.7402 20.6675 12.4285C20.7961 12.1573 20.7961 11.8427 20.6675 11.5715C20.5197 11.2598 20.059 11.0295 19.1378 10.5689L11.3068 6.65342C10.2633 6.13168 9.74156 5.87081 9.38789 5.95502C9.0808 6.02815 8.82627 6.24198 8.70128 6.53184C8.55731 6.86569 8.72427 7.42461 9.05819 8.54246L9.96261 11.5701C10.0137 11.7411 10.0392 11.8266 10.0493 11.9137C10.0583 11.991 10.0582 12.069 10.049 12.1463C10.0387 12.2334 10.013 12.3188 9.96153 12.4896Z"
+                                    stroke="#0084FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+<script>
+    //document.cookie = "user_id=mamin8002@yandex.ru; path=/; max-age=3600; Secure; SameSite=Strict";
+    let meseges = 0;
+
+    function getCookie(name) {
+        const cookies = document.cookie.split('; ');
+        for (let cookie of cookies) {
+            const [key, value] = cookie.split('=');
+            if (key === name) return value;
+        }
+        return null;
+    }
+
+    // Пример использования
+    const user = getCookie('user_id');
+    //console.log(userId);
+    if (!user) {
+        window.location.href = "/registration"
+    }
+
+    let chat_open_id = "0";
+    let chat_ls = {};
+    let closeChatLsS = 1;
+    let copyTextnum = 0;
+    let chatlshover = "";
+    let max_new_tokens = 0;
+    let do_sample = false;
+    let top_p = 0;
+    let mode = "text"
+
+    const isMobile = /Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+    let chat_history = {};
+
+    // if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    //     //console.log("Темная тема")
+    //     chatlshover = "#2E2E2E";
+    //     document.documentElement.style.setProperty('--background-chat', "#1E1E1E");
+    //     document.documentElement.style.setProperty('--text-color', "#ffffff");
+    //     //document.documentElement.style.setProperty('--textrarea-text', "#ffffff");
+    //     document.documentElement.style.setProperty('--menu-svg-color', "#ffffff");
+    //     document.documentElement.style.setProperty('--text-line-chat', "#ffffff");
+    //     document.documentElement.style.setProperty('--chat-line', "#333333");
+    //     //document.documentElement.style.setProperty('--imput-color', "");
+    //     document.documentElement.style.setProperty('--seting-cont', "#1E1E1E");
+    //     document.documentElement.style.setProperty('--chat-ls', "#1E1E1E");
+    //     document.documentElement.style.setProperty('--chat-ls-line', "#1E1E1E");
+    //     document.documentElement.style.setProperty('--chat-ls-color', "#ffffff");
+    //     document.documentElement.style.setProperty('--chat-ls-hover', "rgb(46, 46, 46)");
+    //     document.documentElement.style.setProperty('--del-cont', "#1E1E1E");
+    //     document.documentElement.style.setProperty('--otmena-but', "#ffffff");
+    //     document.documentElement.style.setProperty('--del-text', "#ffffff");
+    //     document.documentElement.style.setProperty('--svg', "#ffffff");
+    //     document.documentElement.style.setProperty('--text-videlenie', "#333333");
+    //     document.documentElement.style.setProperty('--set-color', "#ffffff");
+
+    // } else {
+    //     //console.log("Светлая тема")
+    //     chatlshover = "#f4f4f4";
+    // }
+
+    if (isMobile) {
+        //console.log("Мобильное устройство");
+        document.body.innerHTML = `<div id="overlay" onclick="closeset();">
+    <div class="seting-cont-mobile" onclick="event.stopPropagation();">
+        <div class="close-btn" onclick="closeset();">
+            <svg width="30px" height="30px" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                <path d="M19 5L4.99998 19M5.00001 5L19 19" stroke="currentColor" stroke-width="1.5"
+                    stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+        </div>
+        <h3>Максимальное количество токенов</h3>
+        <div class="range-slider"
+            style="--min: 128; --max: 4096; --step: 128; --value: 512; --text-value: '512'; --thumb-size: 22px; --thumb-color: white; --value-active-color: white; --value-background: transparent; --value-background-hover: #0366d6; --primary-color: #0366d6; --track-height: 8px; --progress-radius: 20px; --progress-background: #EEEEEE; --fill-color: #0366D6; --ticks-thickness: 1px; --ticks-height: 5px; --ticks-gap: 5px; --min-max-x-offset: 10%; --min-max-opacity: 0.5; --ticks-color: #AAAAAA;">
+            <input id="range-slider-input" style="width: 75%;" type="range" min="128" max="4096" step="128" value="512"
+                oninput="updatemaxnewtokens(this)">
+            <output id="range-value">512</output>
+            <div class="range-slider__progress"></div>
+        </div>
+
+        <h3>Порог вероятностей</h3>
+
+        <div class="range-slider2" id="range-slider2"
+            style="--min: 0; --max: 1; --step: 0.05; --value: 0.95; --text-value: ; --thumb-size: 22px; --thumb-color: white; --value-active-color: white; --value-background: transparent; --value-background-hover: #0366d6; --primary-color: #0366d6; --track-height: 8px; --progress-radius: 20px; --progress-background: #EEEEEE; --fill-color: #0366D6; --ticks-thickness: 1px; --ticks-height: 5px; --ticks-gap: 5px; --min-max-x-offset: 10%; --min-max-opacity: 0.5; --ticks-color: #AAAAAA;">
+            <input id="range-slider-input2" type="range" style="width: 75%;" min="0" max="1" step="0.05" value="0"
+                oninput="updatetopp(this)">
+            <output id="range-value2">0.95</output>
+            <div class="range-slider__progress"></div>
+        </div>
+
+        <h3>Более точные ответы</h3>
+
+        <div>
+            <input style="position: absolute;" type="checkbox" id="switch" />
+            <label style="position: absolute;" for="switch">Toggle</label>
+        </div>
+
+
+        <div onclick="sendsettings()"
+            style="position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; background-color: #0084FF; padding: 10px 20px; border-radius: 10px; cursor: pointer; color: #fff;">
+            Сохранить
+        </div>
+    </div>
+</div>
+
+<div id="notificationDel" onclick="closeDel();">
+    <div class="del-cont-mobile" onclick="event.stopPropagation();">
+        <div class="del-text">
+            <div style="width: 80%;">Вы действительно хотите удалить чат?</div>
+        </div>
+        <div class="del-but-cont">
+            <div class="close-btn-del" onclick="closeDel();">Отмена</div>
+            <div class="del-but" id="del-button">Удалить</div>
+        </div>
+
+    </div>
+</div>
+
+<div class="content">
+    <div class="chat-ls-fon-mobile" onclick="closeLS();" id="chat-ls-fon-mobile"></div>
+    <div class='chat-ls-mobile' id="chat-ls">
+        <div class="chat-ls-line-mobile" id="new-chat-open" onclick="newchatopen()">
+            <svg width="30px" height="30px" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                <path d="M4 12H20M12 4V20" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round" />
+            </svg>
+            Создать чат
+        </div>
+
+    </div>
+    <div class="chat-mobile" id="chat-cont">
+        <div class="chat-line">
+            <div class="close-chat-ls" onclick="closeChatLsMobile();">
+                <svg width="35px" height="35px" viewBox="0 0 24 24" fill="currentColor"
+                    xmlns="http://www.w3.org/2000/svg">
+                    <path d="M4 6H20M4 12H14M4 18H9" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                </svg>
+            </div>
+            <div style="color: var(--text-line-chat); font-weight: 500;">AI Chat</div>
+            <div class="seting-but" onclick="settindsbut();" title="Settings">
+                <?xml version="1.0" encoding="utf-8"?>
+                <svg width="30px" height="30px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                        d="M20.3499 8.92293L19.9837 8.7192C19.9269 8.68756 19.8989 8.67169 19.8714 8.65524C19.5983 8.49165 19.3682 8.26564 19.2002 7.99523C19.1833 7.96802 19.1674 7.93949 19.1348 7.8831C19.1023 7.82677 19.0858 7.79823 19.0706 7.76998C18.92 7.48866 18.8385 7.17515 18.8336 6.85606C18.8331 6.82398 18.8332 6.79121 18.8343 6.72604L18.8415 6.30078C18.8529 5.62025 18.8587 5.27894 18.763 4.97262C18.6781 4.70053 18.536 4.44993 18.3462 4.23725C18.1317 3.99685 17.8347 3.82534 17.2402 3.48276L16.7464 3.1982C16.1536 2.85658 15.8571 2.68571 15.5423 2.62057C15.2639 2.56294 14.9765 2.56561 14.6991 2.62789C14.3859 2.69819 14.0931 2.87351 13.5079 3.22396L13.5045 3.22555L13.1507 3.43741C13.0948 3.47091 13.0665 3.48779 13.0384 3.50338C12.7601 3.6581 12.4495 3.74365 12.1312 3.75387C12.0992 3.7549 12.0665 3.7549 12.0013 3.7549C11.9365 3.7549 11.9024 3.7549 11.8704 3.75387C11.5515 3.74361 11.2402 3.65759 10.9615 3.50224C10.9334 3.48658 10.9056 3.46956 10.8496 3.4359L10.4935 3.22213C9.90422 2.86836 9.60915 2.69121 9.29427 2.62057C9.0157 2.55807 8.72737 2.55634 8.44791 2.61471C8.13236 2.68062 7.83577 2.85276 7.24258 3.19703L7.23994 3.1982L6.75228 3.48124L6.74688 3.48454C6.15904 3.82572 5.86441 3.99672 5.6517 4.23614C5.46294 4.4486 5.32185 4.69881 5.2374 4.97018C5.14194 5.27691 5.14703 5.61896 5.15853 6.3027L5.16568 6.72736C5.16676 6.79166 5.16864 6.82362 5.16817 6.85525C5.16343 7.17499 5.08086 7.48914 4.92974 7.77096C4.9148 7.79883 4.8987 7.8267 4.86654 7.88237C4.83436 7.93809 4.81877 7.96579 4.80209 7.99268C4.63336 8.26452 4.40214 8.49186 4.12733 8.65572C4.10015 8.67193 4.0715 8.68752 4.01521 8.71871L3.65365 8.91908C3.05208 9.25245 2.75137 9.41928 2.53256 9.65669C2.33898 9.86672 2.19275 10.1158 2.10349 10.3872C2.00259 10.6939 2.00267 11.0378 2.00424 11.7255L2.00551 12.2877C2.00706 12.9708 2.00919 13.3122 2.11032 13.6168C2.19979 13.8863 2.34495 14.134 2.53744 14.3427C2.75502 14.5787 3.05274 14.7445 3.64974 15.0766L4.00808 15.276C4.06907 15.3099 4.09976 15.3266 4.12917 15.3444C4.40148 15.5083 4.63089 15.735 4.79818 16.0053C4.81625 16.0345 4.8336 16.0648 4.8683 16.1255C4.90256 16.1853 4.92009 16.2152 4.93594 16.2452C5.08261 16.5229 5.16114 16.8315 5.16649 17.1455C5.16707 17.1794 5.16658 17.2137 5.16541 17.2827L5.15853 17.6902C5.14695 18.3763 5.1419 18.7197 5.23792 19.0273C5.32287 19.2994 5.46484 19.55 5.65463 19.7627C5.86915 20.0031 6.16655 20.1745 6.76107 20.5171L7.25478 20.8015C7.84763 21.1432 8.14395 21.3138 8.45869 21.379C8.73714 21.4366 9.02464 21.4344 9.30209 21.3721C9.61567 21.3017 9.90948 21.1258 10.4964 20.7743L10.8502 20.5625C10.9062 20.5289 10.9346 20.5121 10.9626 20.4965C11.2409 20.3418 11.5512 20.2558 11.8695 20.2456C11.9015 20.2446 11.9342 20.2446 11.9994 20.2446C12.0648 20.2446 12.0974 20.2446 12.1295 20.2456C12.4484 20.2559 12.7607 20.3422 13.0394 20.4975C13.0639 20.5112 13.0885 20.526 13.1316 20.5519L13.5078 20.7777C14.0971 21.1315 14.3916 21.3081 14.7065 21.3788C14.985 21.4413 15.2736 21.4438 15.5531 21.3855C15.8685 21.3196 16.1657 21.1471 16.7586 20.803L17.2536 20.5157C17.8418 20.1743 18.1367 20.0031 18.3495 19.7636C18.5383 19.5512 18.6796 19.3011 18.764 19.0297C18.8588 18.7252 18.8531 18.3858 18.8417 17.7119L18.8343 17.2724C18.8332 17.2081 18.8331 17.1761 18.8336 17.1445C18.8383 16.8247 18.9195 16.5104 19.0706 16.2286C19.0856 16.2007 19.1018 16.1726 19.1338 16.1171C19.166 16.0615 19.1827 16.0337 19.1994 16.0068C19.3681 15.7349 19.5995 15.5074 19.8744 15.3435C19.9012 15.3275 19.9289 15.3122 19.9838 15.2818L19.9857 15.2809L20.3472 15.0805C20.9488 14.7472 21.2501 14.5801 21.4689 14.3427C21.6625 14.1327 21.8085 13.8839 21.8978 13.6126C21.9981 13.3077 21.9973 12.9658 21.9958 12.2861L21.9945 11.7119C21.9929 11.0287 21.9921 10.6874 21.891 10.3828C21.8015 10.1133 21.6555 9.86561 21.463 9.65685C21.2457 9.42111 20.9475 9.25526 20.3517 8.92378L20.3499 8.92293Z"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                    <path
+                        d="M8.00033 12C8.00033 14.2091 9.79119 16 12.0003 16C14.2095 16 16.0003 14.2091 16.0003 12C16.0003 9.79082 14.2095 7.99996 12.0003 7.99996C9.79119 7.99996 8.00033 9.79082 8.00033 12Z"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+            </div>
+        </div>
+        <div class="message">
+            <div class="imput_start_cont_mobile" id="imput-start-cont">
+                <div class="imput-start-text">AI Chat</div>
+                <div class="input_start" id="input_start">
+                    <div class="input-box-start">
+                        <textarea id="chatInputStart" placeholder="Введите сообщение..." rows="1"></textarea>
+                        <div class="send-button-cont">
+                            <button class="send-button" onclick="sendMessageStart()">
+                                <svg width="30px" height="30px" viewBox="0 0 24 24" fill="none"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path
+                                        d="M20.7639 12H10.0556M3 8.00003H5.5M4 12H5.5M4.5 16H5.5M9.96153 12.4896L9.07002 15.4486C8.73252 16.5688 8.56376 17.1289 8.70734 17.4633C8.83199 17.7537 9.08656 17.9681 9.39391 18.0415C9.74792 18.1261 10.2711 17.8645 11.3175 17.3413L19.1378 13.4311C20.059 12.9705 20.5197 12.7402 20.6675 12.4285C20.7961 12.1573 20.7961 11.8427 20.6675 11.5715C20.5197 11.2598 20.059 11.0295 19.1378 10.5689L11.3068 6.65342C10.2633 6.13168 9.74156 5.87081 9.38789 5.95502C9.0808 6.02815 8.82627 6.24198 8.70128 6.53184C8.55731 6.86569 8.72427 7.42461 9.05819 8.54246L9.96261 11.5701C10.0137 11.7411 10.0392 11.8266 10.0493 11.9137C10.0583 11.991 10.0582 12.069 10.049 12.1463C10.0387 12.2334 10.013 12.3188 9.96153 12.4896Z"
+                                        stroke="#0084FF" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round" />
+                                </svg>
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="mesegecont" id="message"></div>
+        </div>
+        <div class="input-concontent" id="input-concontent">
+            <div class="input-box-mobile">
+                <textarea id="chatInput" placeholder="Введите сообщение..." rows="1"></textarea>
+                <div class="send-button-cont">
+                    <button class="send-button" onclick="sendMessage()">
+                        <svg width="30px" height="30px" viewBox="0 0 24 24" fill="none"
+                            xmlns="http://www.w3.org/2000/svg">
+                            <path
+                                d="M20.7639 12H10.0556M3 8.00003H5.5M4 12H5.5M4.5 16H5.5M9.96153 12.4896L9.07002 15.4486C8.73252 16.5688 8.56376 17.1289 8.70734 17.4633C8.83199 17.7537 9.08656 17.9681 9.39391 18.0415C9.74792 18.1261 10.2711 17.8645 11.3175 17.3413L19.1378 13.4311C20.059 12.9705 20.5197 12.7402 20.6675 12.4285C20.7961 12.1573 20.7961 11.8427 20.6675 11.5715C20.5197 11.2598 20.059 11.0295 19.1378 10.5689L11.3068 6.65342C10.2633 6.13168 9.74156 5.87081 9.38789 5.95502C9.0808 6.02815 8.82627 6.24198 8.70128 6.53184C8.55731 6.86569 8.72427 7.42461 9.05819 8.54246L9.96261 11.5701C10.0137 11.7411 10.0392 11.8266 10.0493 11.9137C10.0583 11.991 10.0582 12.069 10.049 12.1463C10.0387 12.2334 10.013 12.3188 9.96153 12.4896Z"
+                                stroke="#0084FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>`
+    } else {
+        //console.log("ПК или планшет");
+        // document.body.innerHTML = ``
+    }
+
+
+    /*:root {
+            --background-chat: #ffffff;
+            --user-mes: #f3f3f3;
+            --text-color: #0d0d0d;
+            --code-line: #f9f9f9;
+            --textrarea-text: #5d5d5d;
+            --text-videlenie: #ececec;
+            --menu-svg-color: #0d0d0d;
+            --text-line-chat: #5d5d5d;
+            --chat-line: #f9f9f9;
+            --imput-color: #f4f4f4;
+            --seting-cont: #ffffff;
+            --chat-ls: #ffffff;
+            --chat-ls-line: #ffffff;
+            --chat-ls-color: #0d0d0d;
+            --chat-ls-hover: #5d5d5d;
+            --del-cont: #ffffff;
+            --otmena-but: #f9f9f9;
+            --del-text: #000000
+        }*/
+
+    const messagesContainer = document.getElementById('message');
+    const chatInput = document.getElementById('chatInput');
+    const chatInputStart = document.getElementById('chatInputStart');
+    const imputstartcont = document.getElementById('imput-start-cont');
+    const switchElement = document.getElementById('switch');
+
+    data();
+
+    async function data() {
+        let info = await sendDataToFlask("/data", { "user": user })
+
+        chat_ls = info["chats_ls"];
+        do_sample = info['settings']['do_sample'];
+        max_new_tokens = info['settings']['max_new_tokens'];
+        top_p = info['settings']['top_p'];
+
+        //console.log(chat_ls)
+
+        for (let key in chat_ls) {
+            createChatLsElement(key, chat_ls[key]["name"], chat_ls[key]["data"])
+        }
+
+
+        if (info['settings']['do_sample']) {
+            switchElement.checked = false;
+        } else {
+            switchElement.checked = true;
+        }
+
+        setInitialValue(info['settings']['max_new_tokens']);
+        setInitialValue2(info['settings']['top_p'])
+    }
+
+    async function sendDataToFlask(host, dataToSend) {
+
+        try {
+            const response = await fetch(host, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(dataToSend),
+            });
+
+            const responseData = await response.json();
+            //console.log("Ответ от сервера:", responseData);
+
+            return responseData;  // Возвращаем данные как результат
+        } catch (error) {
+            console.error('Ошибка:', error);
+            //handleError(error);
+            return null;  // В случае ошибки возвращаем null
+        }
+    }
+
+    async function createChatLsElement(id, text, dat) {
+        const cont = document.getElementById("chat-ls");
+        const el = document.createElement("div");
+
+        el.className = "p-4 rounded-lg cursor-pointer transition-all duration-200 border bg-white border-gray-200 hover:bg-gray-50 hover:shadow-sm";
+        el.innerHTML = `<div class="flex items-center justify-between">
+                            <h3 class="font-medium text-gray-800 truncate">${text}</h3>
+                            <button class="delete-chat text-gray-400 hover:text-red-500 transition-colors p-1" id="b${id}" onclick="event.stopPropagation(); delBut(${id});">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                </svg>
+                            </button>
+                        </div>
+                        <p class="text-sm text-gray-500 mt-1 truncate">
+                            Нет сообщений
+                        </p>`
+        el.id = id;
+        el.addEventListener('click', function () { openchat(id, dat); });
+
+        const secondChild = cont.children[1];
+
+        if (secondChild) {
+            cont.insertBefore(el, secondChild);
+        } else {
+            // Если второго элемента нет, просто добавляем в конец
+            cont.appendChild(el);
+        }
+    }
+
+    async function openchat(id, dat) {
+        mode = dat;
+        let a = 0;
+        document.getElementById(id).style.backgroundColor = '#EFF6FF'
+        if (isMobile) {
+            closeLS();
+        }
+
+        if (id === chat_open_id) {
+            return
+        }
+
+        try {
+            document.getElementById(chat_open_id).style.backgroundColor = ''
+            //document.getElementById(`b${chat_open_id}`).remove();
+        } catch {
+            chat_open_id = id;
+        }
+
+        chat_open_id = id;
+        imputstartcont.style.display = 'none'
+
+        //         document.getElementById(id).style.backgroundColor = chatlshover
+        //         const e = document.getElementById(chat_open_id)
+        //         const but = document.createElement('div')
+        //         but.id = `b${chat_open_id}`
+        //         but.className = "del-chat"
+        //         but.innerHTML = `<svg width="30px" height="30px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        // <path d="M18 6L17.1991 18.0129C17.129 19.065 17.0939 19.5911 16.8667 19.99C16.6666 20.3412 16.3648 20.6235 16.0011 20.7998C15.588 21 15.0607 21 14.0062 21H9.99377C8.93927 21 8.41202 21 7.99889 20.7998C7.63517 20.6235 7.33339 20.3412 7.13332 19.99C6.90607 19.5911 6.871 19.065 6.80086 18.0129L6 6M4 6H20M16 6L15.7294 5.18807C15.4671 4.40125 15.3359 4.00784 15.0927 3.71698C14.8779 3.46013 14.6021 3.26132 14.2905 3.13878C13.9376 3 13.523 3 12.6936 3H11.3064C10.477 3 10.0624 3 9.70951 3.13878C9.39792 3.26132 9.12208 3.46013 8.90729 3.71698C8.66405 4.00784 8.53292 4.40125 8.27064 5.18807L8 6M14 10V17M10 10V17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        // </svg>`
+        //         but.addEventListener('click', function () { delBut(id); });
+        //         e.appendChild(but)
+
+
+        const element = document.getElementById('message');
+        element.innerHTML = '';
+        element.style.display = "none"
+        let chat = await sendDataToFlask("/get_chat", { "user": user, "id": id })
+
+        let c = chat["chat"]
+        for (let i in c) {
+            if (i != 0) {
+                if (c[i]["role"] === "user") {
+                    sendUserMessage(c[i]["content"])
+                } if (c[i]["role"] === "system") {
+                    sendBotMessage(c[i]["content"])
+                } if (c[i]["role"] === "image") {
+                    a = a + 1;
+                    let url = `/get_file/${c[i]["content"]}`
+                    const mess = document.getElementById("message");
+
+                    var mes = document.createElement("div");
+                    mes.className = "image-bot"
+                    mes.innerHTML = `<div class="image-cont">
+                                            <h2 class="image-h">Image</h2>
+                                            <img class="image-stil" src="${url}" alt="">
+                                            <a href="url" download class="download-button">
+                                                <svg width="24px" height="24px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M5.625 15C5.625 14.5858 5.28921 14.25 4.875 14.25C4.46079 14.25 4.125 14.5858 4.125 15H5.625ZM4.875 16H4.125H4.875ZM19.275 15C19.275 14.5858 18.9392 14.25 18.525 14.25C18.1108 14.25 17.775 14.5858 17.775 15H19.275ZM11.1086 15.5387C10.8539 15.8653 10.9121 16.3366 11.2387 16.5914C11.5653 16.8461 12.0366 16.7879 12.2914 16.4613L11.1086 15.5387ZM16.1914 11.4613C16.4461 11.1347 16.3879 10.6634 16.0613 10.4086C15.7347 10.1539 15.2634 10.2121 15.0086 10.5387L16.1914 11.4613ZM11.1086 16.4613C11.3634 16.7879 11.8347 16.8461 12.1613 16.5914C12.4879 16.3366 12.5461 15.8653 12.2914 15.5387L11.1086 16.4613ZM8.39138 10.5387C8.13662 10.2121 7.66533 10.1539 7.33873 10.4086C7.01212 10.6634 6.95387 11.1347 7.20862 11.4613L8.39138 10.5387ZM10.95 16C10.95 16.4142 11.2858 16.75 11.7 16.75C12.1142 16.75 12.45 16.4142 12.45 16H10.95ZM12.45 5C12.45 4.58579 12.1142 4.25 11.7 4.25C11.2858 4.25 10.95 4.58579 10.95 5H12.45ZM4.125 15V16H5.625V15H4.125ZM4.125 16C4.125 18.0531 5.75257 19.75 7.8 19.75V18.25C6.61657 18.25 5.625 17.2607 5.625 16H4.125ZM7.8 19.75H15.6V18.25H7.8V19.75ZM15.6 19.75C17.6474 19.75 19.275 18.0531 19.275 16H17.775C17.775 17.2607 16.7834 18.25 15.6 18.25V19.75ZM19.275 16V15H17.775V16H19.275ZM12.2914 16.4613L16.1914 11.4613L15.0086 10.5387L11.1086 15.5387L12.2914 16.4613ZM12.2914 15.5387L8.39138 10.5387L7.20862 11.4613L11.1086 16.4613L12.2914 15.5387ZM12.45 16V5H10.95V16H12.45Z" fill="currentColor"></path>
+                                                </svg>
+                                            </a>
+                                        </div>
+                    `;
+
+                    mess.appendChild(mes)
+
+                }
+            }
+
+        }
+
+        if (a > 0) {
+            mode = "image"
+            document.getElementById("chatInput").placeholder = 'Что нарисовать?'
+        } else {
+            mode = "text"
+            document.getElementById("chatInput").placeholder = 'Введите сообщение...'
+        }
+
+        document.getElementById("input-concontent").style.display = 'flex'
+
+        element.style.display = "block"
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+
+    function sendUserMessage(text) {
+        const mes = document.getElementById("message");
+
+        var usermes = document.createElement("div");
+        usermes.className = "message-user"
+        usermes.innerText = text;
+        mes.appendChild(usermes)
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+
+    function settindsbut() {
+        var el = document.getElementById("overlay");
+        el.style.display = "flex";
+    }
+
+    function closeset() {
+        var el = document.getElementById("overlay");
+        el.style.display = "none";
+    }
+
+    function closeDel() {
+        var el = document.getElementById("notificationDel");
+        el.style.display = "none";
+    }
+
+    function closeLS() {
+        var el = document.getElementById("chat-ls-cont");
+        var el2 = document.getElementById("chat-ls-fon-mobile");
+        el2.style.display = "none";
+
+        el.style = "transform: translate(-100%, 0);"
+        closeChatLsS = 1
+    }
+
+    function setMessageLoad() {
+        const mesload = document.createElement('div')
+        mesload.innerHTML = `
+        <div class="message-load">
+            <div class="typing typing-1"></div>
+            <div class="typing typing-2"></div>
+            <div class="typing typing-3"></div>
+        </div>`
+        messagesContainer.appendChild(mesload)
+
+        return mesload
+
+    }
+
+    function delBut(id) {
+        const notificationDel = document.getElementById("notificationDel")
+        notificationDel.style.display = 'flex'
+        const delb = document.getElementById('del-button')
+        delb.addEventListener('click', function () { delChat(id) });
+    }
+
+    async function delChat(id) {
+        const notificationDel = document.getElementById("notificationDel")
+        const otvet = await sendDataToFlask('/del_chat', { 'user': user, "chat_id": id })
+        notificationDel.style.display = 'none'
+        const chat = document.getElementById(id)
+        chat.remove();
+        newchatopen();
+    }
+
+    function closeChatLs() {
+        const ls = document.getElementById('chat-ls-cont')
+        const mes = document.getElementById('chat-cont')
+
+        if (closeChatLsS === 1) {
+            ls.style.width = '0'
+            mes.style.width = '100%'
+            closeChatLsS = 0
+        } else {
+            ls.style.width = '18rem'
+            mes.style.width = 'calc(100% - 18rem)'
+            closeChatLsS = 1
+        }
+
+    }
+
+    function closeChatLsMobile() {
+        const ls = document.getElementById('chat-ls')
+        const a = document.getElementById('chat-ls-fon-mobile')
+        if (closeChatLsS === 1) {
+            ls.style = "transform: translate(0, 0);"
+            a.style.display = "block"
+            closeChatLsS = 0
+        } else {
+            ls.style = "transform: translate(-100%, 0);"
+            a.style.display = "none"
+            closeChatLsS = 1
+        }
+
+    }
+
+
+    function updatemaxnewtokens(slider) {
+        const rangeSlider = slider.parentNode;
+        const output = rangeSlider.querySelector("#range-value");
+        const value = slider.value;
+
+        // Обновляем CSS переменные
+        rangeSlider.style.setProperty('--value', value);
+        rangeSlider.style.setProperty('--text-value', JSON.stringify(value));
+
+        // Обновляем вывод значения
+        if (output) {
+            output.textContent = value;
+        }
+        max_new_tokens = value;
+    }
+
+    function updatetopp(slider) {
+        const value = slider.value;
+        const output = document.getElementById('range-value2');
+        const sliderContainer = document.getElementById('range-slider2');
+
+        // Обновляем текстовое значение
+        output.textContent = value;
+
+        // Обновляем CSS-переменную для стилизации
+        sliderContainer.style.setProperty('--value', value);
+        top_p = value;
+    }
+
+    function setInitialValue(value) {
+        const slider = document.getElementById('range-slider-input');
+        const output = document.getElementById('range-value');
+
+        slider.value = value; // Устанавливаем значение ползунка
+        output.textContent = value; // Обновляем значение в output
+        document.querySelector('.range-slider').style.setProperty('--value', value); // Обновляем CSS-переменную
+    }
+
+    function setInitialValue2(value) {
+        const slider = document.getElementById('range-slider-input2');
+        const output = document.getElementById('range-value2');
+
+        slider.value = value; // Устанавливаем значение ползунка
+        output.textContent = value; // Обновляем значение в output
+        document.querySelector('.range-slider2').style.setProperty('--value', value); // Обновляем CSS-переменную
+    }
+
+    switchElement.addEventListener('change', function () {
+        if (switchElement.checked) {
+            //console.log(false);
+            do_sample = false;
+        } else {
+            //console.log(true);
+            do_sample = true;
+        }
+    });
+
+    async function sendsettings() {
+        await sendDataToFlask('/update_set', { 'user': user, 'set': { 'max_new_tokens': max_new_tokens, "do_sample": do_sample, 'top_p': top_p } })
+        closeset();
+    }
+
+
+
+    function handleError(error) {
+        // Создаем элемент уведомления
+        const notification = document.createElement('div');
+        notification.className = 'notification';
+
+        notification.innerHTML = `
+            <div style="margin-left: 15px">
+                <svg width="20px" height="20px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke="currentColor" stroke-width="1" d="M20.7457 3.32851C20.3552 2.93798 19.722 2.93798 19.3315 3.32851L12.0371 10.6229L4.74275 3.32851C4.35223 2.93798 3.71906 2.93798 3.32854 3.32851C2.93801 3.71903 2.93801 4.3522 3.32854 4.74272L10.6229 12.0371L3.32856 19.3314C2.93803 19.722 2.93803 20.3551 3.32856 20.7457C3.71908 21.1362 4.35225 21.1362 4.74277 20.7457L12.0371 13.4513L19.3315 20.7457C19.722 21.1362 20.3552 21.1362 20.7457 20.7457C21.1362 20.3551 21.1362 19.722 20.7457 19.3315L13.4513 12.0371L20.7457 4.74272C21.1362 4.3522 21.1362 3.71903 20.7457 3.32851Z"
+                        fill="#000000" />
+                </svg>
+            </div>
+            <div style="font-size: 17px; margin-left: 10px; font-weight: 500;">${error}</div>
+        `;
+
+        // Добавляем элемент в документ
+        document.body.appendChild(notification);
+
+        // Запускаем анимацию появления
+        setTimeout(() => {
+            notification.classList.add('show');
+        }, 10); // небольшая задержка для анимации
+
+
+        // Убираем уведомление через 3 секунды
+        setTimeout(() => {
+            notification.classList.add('hide');
+        }, 3000);
+
+        // Удаляем элемент из DOM через 3.5 секунды, чтобы избежать утечки памяти
+        setTimeout(() => {
+            notification.remove();
+        }, 3500);
+    }
+
+
+    function newchatopen() {
+        try {
+            document.getElementById(chat_open_id).style.backgroundColor = ''
+            document.getElementById(`b${chat_open_id}`).remove();
+            closeLS();
+        } catch {
+            let a = 0
+        }
+
+        messagesContainer.innerHTML = ''
+        document.getElementById('input-concontent').style.display = 'none'
+        imputstartcont.style.display = 'block'
+    }
+
+    chatInputStart.addEventListener("input", function () {
+        // Сбрасываем высоту для вычисления новой полной высоты текста
+        this.style.height = "auto";
+
+        // Сохраняем текущую высоту
+        const currentHeight = this.scrollHeight;
+
+        // Устанавливаем новую высоту в зависимости от высоты содержимого
+        this.style.height = Math.min(currentHeight, 200) + "px";
+
+    });
+
+
+
+    chatInputStart.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter') {
+            if (event.shiftKey) {
+                // Если нажата клавиша Shift + Enter, добавляем перенос строки
+                const start = this.selectionStart;
+                const end = this.selectionEnd;
+
+                // Вставляем перенос строки
+                this.value = this.value.substring(0, start) + "\n" + this.value.substring(end);
+                // Устанавливаем курсор после вставленного переноса строки
+                this.selectionStart = this.selectionEnd = start + 1;
+                event.preventDefault(); // Предотвращаем стандартное поведение
+
+                this.scrollTop = this.scrollHeight;
+                this.style.height = "auto";
+
+                // Сохраняем текущую высоту
+                const currentHeight = this.scrollHeight;
+
+                // Устанавливаем новую высоту в зависимости от высоты содержимого
+                this.style.height = Math.min(currentHeight, 200) + "px";
+            } else {
+                // Если просто нажата клавиша Enter, вызываем функцию sendMessage()
+                sendMessageStart();
+                event.preventDefault(); // Предотвращаем стандартное поведение
+            }
+        }
+    });
+
+
+
+    chatInput.addEventListener("input", function () {
+        // Сбрасываем высоту для вычисления новой полной высоты текста
+        this.style.height = "auto";
+
+        // Сохраняем текущую высоту
+        const currentHeight = this.scrollHeight;
+
+        // Устанавливаем новую высоту в зависимости от высоты содержимого
+        this.style.height = Math.min(currentHeight, 300) + "px";
+
+    });
+
+
+
+    chatInput.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter') {
+            if (event.shiftKey) {
+                // Если нажата клавиша Shift + Enter, добавляем перенос строки
+                const start = this.selectionStart;
+                const end = this.selectionEnd;
+
+                // Вставляем перенос строки
+                this.value = this.value.substring(0, start) + "\n" + this.value.substring(end);
+                // Устанавливаем курсор после вставленного переноса строки
+                this.selectionStart = this.selectionEnd = start + 1;
+                event.preventDefault(); // Предотвращаем стандартное поведение
+
+                this.scrollTop = this.scrollHeight;
+                this.style.height = "auto";
+
+                // Сохраняем текущую высоту
+                const currentHeight = this.scrollHeight;
+
+                // Устанавливаем новую высоту в зависимости от высоты содержимого
+                this.style.height = Math.min(currentHeight, 300) + "px";
+            } else {
+                // Если просто нажата клавиша Enter, вызываем функцию sendMessage()
+                sendMessage();
+                event.preventDefault(); // Предотвращаем стандартное поведение
+            }
+        }
+    });
+
+    function errorMess() {
+        const nof = document.createElement('div')
+        nof.innerHTML = `
+            <div style="position: relative; width: 100%; height: 50px; font-size: 30; color: red; background-color: rgba(255, 0, 0, 0.13); display: flex; justify-content: center; align-items: center;">Ошибка при генерации ответа</div>
+        `
+        messagesContainer.appendChild(nof)
+    }
+
+    async function sendMessage() {
+        if (meseges === 1) {
+            return
+        }
+        meseges = 1
+
+        var message = document.getElementById("chatInput").value;
+        if (message === "") {
+            return
+        }
+        document.getElementById("chatInput").value = "";
+        chatInput.style.height = "auto";
+        var usermes = document.createElement("div");
+        usermes.className = "message-user"
+        usermes.innerText = message;
+        messagesContainer.appendChild(usermes)
+        chat_history[Object.keys(chat_history).length++] = message;
+        let setmesload = setMessageLoad();
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+        message = await sendDataToFlask("/chat", { "user": user, "chat_id": chat_open_id, "message": message, "mode": mode });
+
+        if ("status_code" in message) {
+            errorMess();
+            setmesload.style.display = "none";
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            meseges = 0
+            return
+        }
+
+        if (message["mode"] === "text") {
+            message = message["message"]
+            const [outputText, cod] = processText(message);
+
+            setmesload.style.display = "none";
+            var botmes = document.createElement("div");
+            botmes.className = "message-bot"
+            botmes.innerHTML = outputText;
+
+            messagesContainer.appendChild(botmes)
+
+            for (let i in cod) {
+                document.getElementById(`c${cod[i]}`).textContent = chat_history[cod[i]];
+            }
+
+            meseges = 0
+            hljs.highlightAll();
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        } if (message["mode"] === "image") {
+            let url = `/get_file/${message["message"]}`
+
+            var botmes = document.createElement("div");
+            botmes.className = "image-bot"
+            botmes.innerHTML = `<div class="image-cont">
+                                    <h2 class="image-h">SnaptronixImage</h2>
+                                    <img class="image-stil" src="${url}" alt="">
+                                    <a href="url" download class="download-button">
+                                        <svg width="24px" height="24px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M5.625 15C5.625 14.5858 5.28921 14.25 4.875 14.25C4.46079 14.25 4.125 14.5858 4.125 15H5.625ZM4.875 16H4.125H4.875ZM19.275 15C19.275 14.5858 18.9392 14.25 18.525 14.25C18.1108 14.25 17.775 14.5858 17.775 15H19.275ZM11.1086 15.5387C10.8539 15.8653 10.9121 16.3366 11.2387 16.5914C11.5653 16.8461 12.0366 16.7879 12.2914 16.4613L11.1086 15.5387ZM16.1914 11.4613C16.4461 11.1347 16.3879 10.6634 16.0613 10.4086C15.7347 10.1539 15.2634 10.2121 15.0086 10.5387L16.1914 11.4613ZM11.1086 16.4613C11.3634 16.7879 11.8347 16.8461 12.1613 16.5914C12.4879 16.3366 12.5461 15.8653 12.2914 15.5387L11.1086 16.4613ZM8.39138 10.5387C8.13662 10.2121 7.66533 10.1539 7.33873 10.4086C7.01212 10.6634 6.95387 11.1347 7.20862 11.4613L8.39138 10.5387ZM10.95 16C10.95 16.4142 11.2858 16.75 11.7 16.75C12.1142 16.75 12.45 16.4142 12.45 16H10.95ZM12.45 5C12.45 4.58579 12.1142 4.25 11.7 4.25C11.2858 4.25 10.95 4.58579 10.95 5H12.45ZM4.125 15V16H5.625V15H4.125ZM4.125 16C4.125 18.0531 5.75257 19.75 7.8 19.75V18.25C6.61657 18.25 5.625 17.2607 5.625 16H4.125ZM7.8 19.75H15.6V18.25H7.8V19.75ZM15.6 19.75C17.6474 19.75 19.275 18.0531 19.275 16H17.775C17.775 17.2607 16.7834 18.25 15.6 18.25V19.75ZM19.275 16V15H17.775V16H19.275ZM12.2914 16.4613L16.1914 11.4613L15.0086 10.5387L11.1086 15.5387L12.2914 16.4613ZM12.2914 15.5387L8.39138 10.5387L7.20862 11.4613L11.1086 16.4613L12.2914 15.5387ZM12.45 16V5H10.95V16H12.45Z" fill="currentColor"></path>
+                                        </svg>
+                                    </a>
+                                </div>
+            `;
+
+            setmesload.style.display = "none";
+            messagesContainer.appendChild(botmes)
+            meseges = 0
+
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+    }
+
+
+
+    function sendBotMessage(text) {
+        const mes = document.getElementById("message");
+        const [outputText, cod] = processText(text);
+
+        var botmes = document.createElement("div");
+        botmes.className = "message-bot"
+        botmes.innerHTML = outputText;
+
+        mes.appendChild(botmes)
+
+        for (let i in cod) {
+            document.getElementById(`c${cod[i]}`).textContent = chat_history[cod[i]];
+        }
+
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+        hljs.highlightAll();
+    }
+
+
+
+
+
+    function processText(inputText) {
+        const headingRegex = /^###\s*(.*)$/gm;
+        let processedText = inputText.replace(headingRegex, (match, headingContent) => {
+            return `<h3>${headingContent.trim()}</h3>`;
+        });
+
+        let s = []
+
+        // Обрабатываем текст в скобках ```...```
+        const codeRegex = /```([\s\S]*?)```/g;
+        processedText = processedText.replace(codeRegex, (match, codeContent) => {
+
+            const lines = codeContent.split('\n');
+
+            // Первая строка с условием, если она пустая
+            const firstLine = lines[0] || '';
+
+            // Массив строк кода для вывода
+            const remainingCode = lines.slice(1).join('\n');
+            var ar = Object.keys(chat_history).length++;
+            chat_history[ar] = remainingCode;
+            s.push(ar)
+
+            // Возвращаем первую строку в div, остальной код в pre/code
+            return `<pre><div class="code-line">${firstLine}<div onclick="copyText(${ar})" class="copy-but"><svg fill="#000000" width="15px" height="15px" viewBox="0 0 24 24" id="copy-3" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" class="icon line"><path id="primary" d="M15,7h3a1,1,0,0,1,1,1V20a1,1,0,0,1-1,1H8a1,1,0,0,1-1-1V17" style="fill: none; stroke: rgb(255, 255, 255); stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.5;"></path><path id="primary-2" data-name="primary" d="M14,3H4A1,1,0,0,0,3,4V16a1,1,0,0,0,1,1H14a1,1,0,0,0,1-1V4A1,1,0,0,0,14,3ZM7,4A1,1,0,0,0,8,5h2a1,1,0,0,0,1-1V3H7Z" style="fill: none; stroke: rgb(255, 255, 255); stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.5;"></path></svg>Скопировать</div></div><code id="c${ar}"></code></pre>`;
+        });
+
+        processedText = processedText.replace(/`([^`]+)`/g, `<span style="background-color: rgb(221,221,221); padding: 2px 4px; border-radius: 4px;">$1</span>`);
+
+        // Стилизация для текста в двойных звездочках
+        processedText = processedText.replace(/\*\*(.*?)\*\*/g, '<span style="font-weight: 600;">$1</span>');
+
+        const paragraphRegex = /([^\n]+)/g;
+        processedText = processedText.replace(paragraphRegex, (match, paragraphContent) => {
+            if (match.startsWith('<h3>') || match.startsWith('<pre>')) {
+                return match;
+            }
+            return `<p>${paragraphContent.trim()}</p>`;
+        });
+
+        processedText = processedText.replace(/<p>\s*<\/p>/g, '');
+        processedText = processedText.replace(/<p><code[^>]*><\/code><\/p>/g, '');
+
+        // Возвращаем обработанный текст
+        return [processedText, s];
+    }
+
+
+
+
+
+    async function sendMessageStart() {
+        if (meseges === 1) {
+            return
+        }
+        meseges = 1
+        var message = chatInputStart.value;
+        if (message === "") {
+            return
+        }
+
+        c_idd = await sendDataToFlask("/new_chat", { "user": user, "message": message, "mode": mode });
+
+        c_id = c_idd["chat_id"]
+        c_name = c_idd["name"]
+
+        chat_open_id = c_id
+        createChatLsElement(c_id, c_name)
+
+        document.getElementById(c_id).style.backgroundColor = '#EFF6FF'
+        //         const e = document.getElementById(chat_open_id)
+        //         const but = document.createElement('div')
+        //         but.id = `b${chat_open_id}`
+        //         but.className = "del-chat"
+        //         but.innerHTML = `<svg width="30px" height="30px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        // <path d="M18 6L17.1991 18.0129C17.129 19.065 17.0939 19.5911 16.8667 19.99C16.6666 20.3412 16.3648 20.6235 16.0011 20.7998C15.588 21 15.0607 21 14.0062 21H9.99377C8.93927 21 8.41202 21 7.99889 20.7998C7.63517 20.6235 7.33339 20.3412 7.13332 19.99C6.90607 19.5911 6.871 19.065 6.80086 18.0129L6 6M4 6H20M16 6L15.7294 5.18807C15.4671 4.40125 15.3359 4.00784 15.0927 3.71698C14.8779 3.46013 14.6021 3.26132 14.2905 3.13878C13.9376 3 13.523 3 12.6936 3H11.3064C10.477 3 10.0624 3 9.70951 3.13878C9.39792 3.26132 9.12208 3.46013 8.90729 3.71698C8.66405 4.00784 8.53292 4.40125 8.27064 5.18807L8 6M14 10V17M10 10V17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        // </svg>`
+        //         but.addEventListener('click', function () { delBut(c_id); });
+        //         e.appendChild(but)
+
+        chatInputStart.value = "";
+        chatInputStart.style.height = "auto";
+        var usermes = document.createElement("div");
+        usermes.className = "message-user"
+        usermes.innerText = message;
+        messagesContainer.innerHTML = '';
+        imputstartcont.style.display = 'none'
+        document.getElementById("input-concontent").style.display = 'flex'
+        messagesContainer.appendChild(usermes)
+        chat_history[Object.keys(chat_history).length++] = message;
+        let setmesload = setMessageLoad();
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+        message = await sendDataToFlask("/chat", { "user": user, "chat_id": chat_open_id, "message": message, "mode": mode });
+
+        if ("status_code" in message) {
+            errorMess();
+            setmesload.style.display = "none";
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            meseges = 0
+            return
+        }
+
+        if (message["mode"] === "text") {
+            message = message["message"]
+            const [outputText, cod] = processText(message);
+
+            setmesload.style.display = "none";
+            var botmes = document.createElement("div");
+            botmes.className = "message-bot"
+            botmes.innerHTML = outputText;
+
+            messagesContainer.appendChild(botmes)
+
+            for (let i in cod) {
+                document.getElementById(`c${cod[i]}`).textContent = chat_history[cod[i]];
+            }
+
+            meseges = 0
+
+            hljs.highlightAll();
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        } if (message["mode"] === "image") {
+            let url = `/get_file/${message["message"]}`
+
+            var botmes = document.createElement("div");
+            botmes.className = "image-bot"
+            botmes.innerHTML = `<div class="image-cont">
+                                    <h2 class="image-h">SnaptronixImage</h2>
+                                    <img class="image-stil" src="${url}" alt="">
+                                    <a href="url" download class="download-button">
+                                        <svg width="24px" height="24px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M5.625 15C5.625 14.5858 5.28921 14.25 4.875 14.25C4.46079 14.25 4.125 14.5858 4.125 15H5.625ZM4.875 16H4.125H4.875ZM19.275 15C19.275 14.5858 18.9392 14.25 18.525 14.25C18.1108 14.25 17.775 14.5858 17.775 15H19.275ZM11.1086 15.5387C10.8539 15.8653 10.9121 16.3366 11.2387 16.5914C11.5653 16.8461 12.0366 16.7879 12.2914 16.4613L11.1086 15.5387ZM16.1914 11.4613C16.4461 11.1347 16.3879 10.6634 16.0613 10.4086C15.7347 10.1539 15.2634 10.2121 15.0086 10.5387L16.1914 11.4613ZM11.1086 16.4613C11.3634 16.7879 11.8347 16.8461 12.1613 16.5914C12.4879 16.3366 12.5461 15.8653 12.2914 15.5387L11.1086 16.4613ZM8.39138 10.5387C8.13662 10.2121 7.66533 10.1539 7.33873 10.4086C7.01212 10.6634 6.95387 11.1347 7.20862 11.4613L8.39138 10.5387ZM10.95 16C10.95 16.4142 11.2858 16.75 11.7 16.75C12.1142 16.75 12.45 16.4142 12.45 16H10.95ZM12.45 5C12.45 4.58579 12.1142 4.25 11.7 4.25C11.2858 4.25 10.95 4.58579 10.95 5H12.45ZM4.125 15V16H5.625V15H4.125ZM4.125 16C4.125 18.0531 5.75257 19.75 7.8 19.75V18.25C6.61657 18.25 5.625 17.2607 5.625 16H4.125ZM7.8 19.75H15.6V18.25H7.8V19.75ZM15.6 19.75C17.6474 19.75 19.275 18.0531 19.275 16H17.775C17.775 17.2607 16.7834 18.25 15.6 18.25V19.75ZM19.275 16V15H17.775V16H19.275ZM12.2914 16.4613L16.1914 11.4613L15.0086 10.5387L11.1086 15.5387L12.2914 16.4613ZM12.2914 15.5387L8.39138 10.5387L7.20862 11.4613L11.1086 16.4613L12.2914 15.5387ZM12.45 16V5H10.95V16H12.45Z" fill="currentColor"></path>
+                                        </svg>
+                                    </a>
+                                </div>
+            `;
+
+            setmesload.style.display = "none";
+            messagesContainer.appendChild(botmes)
+            meseges = 0
+
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+
+    }
+
+
+    function copyText(text) {
+        navigator.clipboard.writeText(chat_history[text])
+    }
+
+    function imageButton() {
+        if (mode === "text") {
+            document.getElementById("chatInputStart").classList.add("chatInputStarts")
+            document.getElementById("image-generate-but2-start").classList.add("image-generate-but-flex")
+            document.getElementById("image-generate-but-start").classList.remove("image-generate-but-flex")
+            mode = "image";
+        } else {
+            document.getElementById("chatInputStart").classList.remove("chatInputStarts")
+            document.getElementById("image-generate-but2-start").classList.remove("image-generate-but-flex")
+            document.getElementById("image-generate-but-start").classList.add("image-generate-but-flex")
+            mode = "text";
+        }
+    }
+
+</script>
+
+
+</html>
